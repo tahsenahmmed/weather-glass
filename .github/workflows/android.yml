@@ -14,6 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,28 +38,6 @@ jobs:
             fi
           done
           exit 1
-      - name: Run app in Android emulator and capture screenshot
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          disable-animations: true
-          script: |
-            adb install app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n com.tahsen.weatherglass/.MainActivity
-            sleep 30
-            mkdir -p screenshots
-            adb exec-out screencap -p > screenshots/weather-glass-home.png
-
-      - name: Upload app screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: weather-glass-screenshots
-          path: screenshots/
-          retention-days: 14
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
