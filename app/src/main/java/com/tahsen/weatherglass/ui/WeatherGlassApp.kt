@@ -12,6 +12,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -183,7 +184,7 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
                     }
                 }
 
-                Text("Weather details", color = white, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("Weather details", color = white, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.3).sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     MetricCard(Modifier.weight(1f), "FEELS LIKE", "${weather.current.feelsLike.roundToInt()}°", "Actual temperature ${weather.current.temperature.roundToInt()}°", Icons.Rounded.Thermostat)
                     MetricCard(Modifier.weight(1f), "HUMIDITY", "${weather.current.humidity}%", "Dew point ${weather.current.dewPoint.roundToInt()}°", Icons.Rounded.Opacity)
@@ -193,7 +194,7 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
                     MetricCard(Modifier.weight(1f), "RAIN", "${weather.current.precipitation} mm", "Current precipitation", Icons.Rounded.Cloud)
                 }
 
-                Text("Air quality", color = white, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("Air quality", color = white, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.3).sp)
                 GlassSurface(Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -212,7 +213,7 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
                     }
                 }
 
-                Text("7-day forecast", color = white, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("7-day forecast", color = white, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.3).sp)
                 GlassSurface(Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
                         weather.daily.forEachIndexed { index, day -> DayRow(day, index == 0) }
@@ -233,20 +234,80 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
 
 @Composable
 private fun CurrentHero(current: CurrentWeather, snapshot: WeatherSnapshot) {
-    Column(Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(weatherDescription(current.weatherCode), color = white.copy(.88f), fontSize = 17.sp, fontWeight = FontWeight.Medium)
-        Text("${current.temperature.roundToInt()}°", color = white, fontSize = 100.sp, lineHeight = 104.sp, fontWeight = FontWeight.Light, letterSpacing = (-5).sp)
-        Text("H ${snapshot.daily.firstOrNull()?.high?.roundToInt() ?: "—"}°   ·   L ${snapshot.daily.firstOrNull()?.low?.roundToInt() ?: "—"}°", color = white.copy(.78f), fontSize = 14.sp)
+    GlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(34.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 23.dp, vertical = 21.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("CURRENT CONDITIONS", color = white.copy(.62f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
+                    Text(weatherDescription(current.weatherCode), color = white, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Feels like ${current.feelsLike.roundToInt()}°", color = white.copy(.72f), fontSize = 12.sp)
+                }
+                Box(
+                    Modifier.size(66.dp).background(
+                        Brush.radialGradient(listOf(white.copy(.25f), white.copy(.025f))),
+                        CircleShape
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        when (current.weatherCode) {
+                            0, 1 -> Icons.Rounded.WbSunny
+                            2, 3, 45, 48 -> Icons.Rounded.Cloud
+                            else -> Icons.Rounded.Opacity
+                        },
+                        contentDescription = null,
+                        tint = white,
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                Text(
+                    "${current.temperature.roundToInt()}°",
+                    color = white,
+                    fontSize = 88.sp,
+                    lineHeight = 91.sp,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = (-5).sp
+                )
+                Column(Modifier.padding(bottom = 13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("HIGH", color = white.copy(.58f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("${snapshot.daily.firstOrNull()?.high?.roundToInt() ?: "—"}°", color = white, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text("LOW  ${snapshot.daily.firstOrNull()?.low?.roundToInt() ?: "—"}°", color = white.copy(.72f), fontSize = 11.sp)
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(white.copy(.16f)))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Air, null, tint = white.copy(.78f), modifier = Modifier.size(15.dp))
+                Text("${current.windSpeed.roundToInt()} km/h wind", color = white.copy(.88f), fontSize = 11.sp)
+                Box(Modifier.size(3.dp).background(white.copy(.55f), CircleShape))
+                Icon(Icons.Rounded.Opacity, null, tint = white.copy(.78f), modifier = Modifier.size(15.dp))
+                Text("${current.humidity}% humidity", color = white.copy(.88f), fontSize = 11.sp)
+            }
+        }
     }
 }
 
 @Composable
 private fun HourItem(hour: HourForecast, isNow: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(if (isNow) "Now" else formatHour(hour.time), color = white.copy(.72f), fontSize = 11.sp)
-        Text(weatherEmoji(hour.code), fontSize = 21.sp)
-        Text("${hour.temperature.roundToInt()}°", color = white, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Text("${hour.precipitationProbability}%", color = white.copy(.65f), fontSize = 10.sp)
+    Column(
+        modifier = Modifier
+            .background(
+                if (isNow) white.copy(.19f) else white.copy(.045f),
+                RoundedCornerShape(19.dp)
+            )
+            .padding(horizontal = 11.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(if (isNow) "NOW" else formatHour(hour.time), color = white.copy(if (isNow) .98f else .68f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+        Text(weatherEmoji(hour.code), fontSize = 22.sp)
+        Text("${hour.temperature.roundToInt()}°", color = white, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("${hour.precipitationProbability}%", color = white.copy(.68f), fontSize = 10.sp)
     }
 }
 
