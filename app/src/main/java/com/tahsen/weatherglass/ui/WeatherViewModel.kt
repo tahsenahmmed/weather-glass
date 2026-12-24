@@ -43,6 +43,12 @@ class WeatherViewModel : ViewModel() {
 
     fun refresh() = load(selectedPlace)
 
+    fun loadCoordinates(latitude: Double, longitude: Double) {
+        val place = Place("Current location", null, "Nearby", latitude, longitude, null)
+        selectedPlace = place
+        load(place)
+    }
+
     private fun load(place: Place) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, isSearching = false, error = null) }
