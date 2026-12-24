@@ -104,12 +104,19 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
         else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
     val isDay = weather?.current?.isDay ?: true
-    val sky = if (isDay) listOf(Color(0xFF173B65), Color(0xFF397FA3), Color(0xFF9CCBD2), Color(0xFFE8DCC8))
-        else listOf(Color(0xFF080F2B), Color(0xFF172B50), Color(0xFF304C70), Color(0xFF637B91))
+    val weatherCode = weather?.current?.weatherCode ?: 0
+    val sky = weatherPalette(weatherCode, isDay)
+    val ambientTint = when (weatherCode) {
+        0, 1 -> Color(0xFFFFD99A)
+        2, 3, 45, 48 -> Color(0xFFD5E5F0)
+        in 51..67, in 80..82 -> Color(0xFF8FC9E8)
+        in 71..86 -> Color(0xFFE5F2FF)
+        else -> Color(0xFFB8B6F2)
+    }
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(sky)))
-        Box(Modifier.size(250.dp).offset(x = 190.dp, y = 85.dp).blur(80.dp).background(Color(0xFFFFD99A).copy(alpha = if (isDay) .52f else .10f), CircleShape))
+        Box(Modifier.size(250.dp).offset(x = 190.dp, y = 85.dp).blur(80.dp).background(ambientTint.copy(alpha = if (isDay) .42f else .13f), CircleShape))
         Box(Modifier.size(220.dp).offset(x = (-75).dp, y = 390.dp).blur(85.dp).background(Color(0xFFB4E5E9).copy(alpha = .30f), CircleShape))
 
         Column(
@@ -142,11 +149,12 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
                     placeholder = { Text("Search city", color = white.copy(.58f), fontSize = 14.sp) },
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Rounded.Search, null, tint = white.copy(.7f)) },
+                    shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = white, unfocusedTextColor = white,
-                        focusedBorderColor = white.copy(.65f), unfocusedBorderColor = white.copy(.25f),
-                        cursorColor = white, focusedContainerColor = white.copy(.08f),
-                        unfocusedContainerColor = white.copy(.06f)
+                        focusedBorderColor = white.copy(.42f), unfocusedBorderColor = white.copy(.16f),
+                        cursorColor = white, focusedContainerColor = white.copy(.12f),
+                        unfocusedContainerColor = white.copy(.075f)
                     )
                 )
                 IconButton(onClick = vm::search, enabled = state.query.isNotBlank() && !state.isSearching) {
@@ -179,7 +187,7 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("NEXT 24 HOURS", color = white.copy(.68f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                            weather.hourly.take(18).forEachIndexed { index, hour -> HourItem(hour, index == 0) }
+                            weather.hourly.take(24).forEachIndexed { index, hour -> HourItem(hour, index == 0) }
                         }
                     }
                 }
@@ -338,6 +346,21 @@ private fun DayRow(day: DayForecast, today: Boolean) {
         Spacer(Modifier.width(12.dp))
         Text("${day.low.roundToInt()}°", color = white.copy(.62f), fontSize = 14.sp)
     }
+}
+
+
+private fun weatherPalette(code: Int, isDay: Boolean): List<Color> = when {
+    !isDay -> when (code) {
+        in 51..67, in 80..82 -> listOf(Color(0xFF101B35), Color(0xFF1D3558), Color(0xFF31516D), Color(0xFF596F83))
+        95, 96, 99 -> listOf(Color(0xFF101326), Color(0xFF252B4A), Color(0xFF3B4268), Color(0xFF59627D))
+        else -> listOf(Color(0xFF080F2B), Color(0xFF172B50), Color(0xFF304C70), Color(0xFF637B91))
+    }
+    code == 0 || code == 1 -> listOf(Color(0xFF17436D), Color(0xFF4389AA), Color(0xFF9CCBD2), Color(0xFFE8DCC8))
+    code == 2 || code == 3 -> listOf(Color(0xFF294A69), Color(0xFF557D98), Color(0xFFA9C3CA), Color(0xFFE2E1D9))
+    code == 45 || code == 48 -> listOf(Color(0xFF42586C), Color(0xFF718A9A), Color(0xFFB5C5C9), Color(0xFFE0E3DF))
+    code in 51..67 || code in 80..82 -> listOf(Color(0xFF183A59), Color(0xFF315F80), Color(0xFF7099AC), Color(0xFFB6C9CA))
+    code in 71..77 || code in 85..86 -> listOf(Color(0xFF38566F), Color(0xFF7897AD), Color(0xFFBED1D9), Color(0xFFE8EEF0))
+    else -> listOf(Color(0xFF252B4A), Color(0xFF454D70), Color(0xFF777F9B), Color(0xFFD0C9C6))
 }
 
 private fun weatherDescription(code: Int): String = when (code) {
