@@ -37,7 +37,7 @@ jobs:
             fi
           done
           exit 1
-                - name: Run app in Android emulator and capture screenshot
+      - name: Run app in Android emulator and capture screenshot
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
