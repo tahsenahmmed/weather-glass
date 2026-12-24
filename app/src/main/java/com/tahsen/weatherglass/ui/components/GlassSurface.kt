@@ -23,7 +23,7 @@ fun GlassSurface(
     contentPadding: PaddingValues = PaddingValues(18.dp),
     content: @Composable () -> Unit
 ) {
-    val tint = Color.White.copy(alpha = 0.14f)
+    val tint = Color.White.copy(alpha = 0.16f)
     Box(
         modifier = modifier
             .shadow(18.dp, shape, ambientColor = Color.Black.copy(alpha = 0.10f))
@@ -31,9 +31,10 @@ fun GlassSurface(
             .background(
                 Brush.linearGradient(
                     listOf(
+                        Color.White.copy(alpha = 0.22f),
                         tint,
-                        Color.White.copy(alpha = 0.055f),
-                        Color.White.copy(alpha = 0.025f)
+                        Color.White.copy(alpha = 0.075f),
+                        Color(0xFF10243A).copy(alpha = 0.10f)
                     )
                 )
             )
@@ -41,9 +42,10 @@ fun GlassSurface(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.48f),
-                        Color.White.copy(alpha = 0.12f),
-                        Color.White.copy(alpha = 0.22f)
+                        Color.White.copy(alpha = 0.62f),
+                        Color.White.copy(alpha = 0.20f),
+                        Color.White.copy(alpha = 0.075f),
+                        Color.White.copy(alpha = 0.30f)
                     )
                 ),
                 shape = shape
