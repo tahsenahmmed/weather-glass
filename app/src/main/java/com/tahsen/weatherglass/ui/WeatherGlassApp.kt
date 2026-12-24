@@ -3,6 +3,13 @@ package com.tahsen.weatherglass.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -39,6 +46,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -66,6 +75,31 @@ private val white = Color.White
 fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
     val state by vm.state.collectAsState()
     val weather = state.snapshot
+    val context = LocalContext.current
+    val locationManager = remember { context.getSystemService(Context.LOCATION_SERVICE) as LocationManager }
+    fun fetchDeviceLocation() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                locationManager.getCurrentLocation(LocationManager.NETWORK_PROVIDER, null, context.mainExecutor) { location ->
+                    if (location != null) vm.loadCoordinates(location.latitude, location.longitude)
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                val location = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                    ?: locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                if (location != null) vm.loadCoordinates(location.latitude, location.longitude)
+            }
+        } catch (_: SecurityException) { }
+    }
+    val locationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result -> if (result.values.any { it }) fetchDeviceLocation() }
+    fun requestDeviceLocation() {
+        val fine = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (fine || coarse) fetchDeviceLocation()
+        else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
     val isDay = weather?.current?.isDay ?: true
     val sky = if (isDay) listOf(Color(0xFF173B65), Color(0xFF397FA3), Color(0xFF9CCBD2), Color(0xFFE8DCC8))
         else listOf(Color(0xFF080F2B), Color(0xFF172B50), Color(0xFF304C70), Color(0xFF637B91))
@@ -88,6 +122,9 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
                         Text(weather?.place?.name ?: "Dhaka", color = white, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
                         weather?.place?.country?.let { Text(" · $it", color = white.copy(.72f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
+                }
+                IconButton(onClick = { requestDeviceLocation() }) {
+                    Icon(Icons.Rounded.LocationOn, "Use current location", tint = white)
                 }
                 IconButton(onClick = { vm.refresh() }, enabled = !state.isLoading) {
                     Icon(Icons.Rounded.Refresh, "Refresh weather", tint = white)
