@@ -7,6 +7,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,4 +27,13 @@ jobs:
         with:
           gradle-version: "8.11.1"
       - name: Build debug APK
-        run: gradle assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            gradle assembleDebug --no-daemon --max-workers=2 && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed; retrying in 25 seconds (attempt $attempt/3)"
+              sleep 25
+            fi
+          done
+          exit 1
