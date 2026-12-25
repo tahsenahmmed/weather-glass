@@ -116,8 +116,10 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(sky)))
+        // Broad, low-contrast light fields create atmosphere without heavy rendering.
         Box(Modifier.size(250.dp).offset(x = 190.dp, y = 85.dp).blur(80.dp).background(ambientTint.copy(alpha = if (isDay) .42f else .13f), CircleShape))
         Box(Modifier.size(220.dp).offset(x = (-75).dp, y = 390.dp).blur(85.dp).background(Color(0xFFB4E5E9).copy(alpha = .30f), CircleShape))
+        Box(Modifier.size(260.dp).offset(x = (-115).dp, y = 690.dp).blur(100.dp).background(Color(0xFFE7B58E).copy(alpha = if (isDay) .20f else .075f), CircleShape))
 
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -244,7 +246,7 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
 private fun CurrentHero(current: CurrentWeather, snapshot: WeatherSnapshot) {
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(34.dp),
+        shape = RoundedCornerShape(38.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 23.dp, vertical = 21.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -302,20 +304,25 @@ private fun CurrentHero(current: CurrentWeather, snapshot: WeatherSnapshot) {
 
 @Composable
 private fun HourItem(hour: HourForecast, isNow: Boolean) {
-    Column(
-        modifier = Modifier
-            .background(
-                if (isNow) white.copy(.19f) else white.copy(.045f),
-                RoundedCornerShape(19.dp)
-            )
-            .padding(horizontal = 11.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    GlassSurface(
+        shape = RoundedCornerShape(23.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 13.dp)
     ) {
-        Text(if (isNow) "NOW" else formatHour(hour.time), color = white.copy(if (isNow) .98f else .68f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
-        Text(weatherEmoji(hour.code), fontSize = 22.sp)
-        Text("${hour.temperature.roundToInt()}°", color = white, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        Text("${hour.precipitationProbability}%", color = white.copy(.68f), fontSize = 10.sp)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Text(
+                if (isNow) "NOW" else formatHour(hour.time),
+                color = white.copy(if (isNow) .98f else .72f),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = .7.sp
+            )
+            Text(weatherEmoji(hour.code), fontSize = 23.sp)
+            Text("${hour.temperature.roundToInt()}°", color = white, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text("${hour.precipitationProbability}%", color = white.copy(.72f), fontSize = 10.sp)
+        }
     }
 }
 
