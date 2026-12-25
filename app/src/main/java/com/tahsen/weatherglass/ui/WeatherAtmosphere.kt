@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -104,7 +105,7 @@ fun WeatherAtmosphere(
             repeat(count) { index ->
                 val seedX = ((index * 73) % 101) / 101f
                 val seedY = ((index * 47) % 97) / 97f
-                val x = seedX * w + if (snowy) sin((fall * 2f * PI + index).toFloat()) * 12f else 0f
+                val x = seedX * w + if (snowy) sin((fall * 2f * PI + index).toDouble()).toFloat() * 12f else 0f
                 val y = ((seedY * h + fall * h * if (snowy) .35f else .9f) % h)
                 if (snowy) {
                     drawCircle(Color.White.copy(alpha = .52f), if (index % 4 == 0) 3.2f else 1.8f, Offset(x, y))
