@@ -106,7 +106,7 @@ fun WeatherAtmosphere(
                 val seedX = ((index * 73) % 101) / 101f
                 val seedY = ((index * 47) % 97) / 97f
                 val x = seedX * w + if (snowy) sin((fall * 2f * PI + index).toDouble()).toFloat() * 12f else 0f
-                val y = ((seedY * h + fall * h * if (snowy) .35f else .9f) % h)
+                val y = ((seedY * h + fall * h * (if (snowy) .35f else .9f)) % h)
                 if (snowy) {
                     drawCircle(Color.White.copy(alpha = .52f), if (index % 4 == 0) 3.2f else 1.8f, Offset(x, y))
                 } else {
