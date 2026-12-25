@@ -116,7 +116,12 @@ fun WeatherGlassApp(vm: WeatherViewModel = viewModel()) {
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(sky)))
-        // Broad, low-contrast light fields create atmosphere without heavy rendering.
+        WeatherAtmosphere(
+            weatherCode = weatherCode,
+            isDay = isDay,
+            modifier = Modifier.fillMaxSize()
+        )
+        // Ambient colour fields reinforce the live weather scene.
         Box(Modifier.size(250.dp).offset(x = 190.dp, y = 85.dp).blur(80.dp).background(ambientTint.copy(alpha = if (isDay) .42f else .13f), CircleShape))
         Box(Modifier.size(220.dp).offset(x = (-75).dp, y = 390.dp).blur(85.dp).background(Color(0xFFB4E5E9).copy(alpha = .30f), CircleShape))
         Box(Modifier.size(260.dp).offset(x = (-115).dp, y = 690.dp).blur(100.dp).background(Color(0xFFE7B58E).copy(alpha = if (isDay) .20f else .075f), CircleShape))
